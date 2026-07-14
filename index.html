@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accesorios Americanos Inventario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0a0a0c; color: #f3f4f6; }
+        .bg-dark-card { background-color: #121216; border: 1px solid #1f1f24; }
+        .text-yellow-brand { color: #facc15; }
+        .bg-yellow-brand { background-color: #facc15; }
+        .border-yellow-brand { border-color: #facc15; }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0c; }
+        ::-webkit-scrollbar-thumb { background: #1f1f24; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #facc15; }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+
+    <div id="login-screen" class="flex items-center justify-center min-h-screen px-4">
+        <div class="bg-dark-card p-8 rounded-2xl w-full max-w-md shadow-2xl border-t-4 border-yellow-brand">
+            <div class="text-center mb-6">
+                <div class="w-32 h-32 bg-[#0a0a0c] rounded-2xl mx-auto mb-4 flex items-center justify-center border border-yellow-brand/20 overflow-hidden shadow-lg">
+                    <img src="logo.jpg.jpg" alt="Logo Accesorios Americanos" class="object-cover w-full h-full rounded-xl">
+                </div>
+                <h2 class="text-2xl font-black text-white tracking-wider">ACCESORIOS AMERICANOS INVENTARIO</h2>
+                <p class="text-gray-400 mt-1 text-xs uppercase tracking-widest text-yellow-brand font-bold">Control de Inventario Privado</p>
+            </div>
+            
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-400 mb-1.5 tracking-wider">Usuario Autorizado</label>
+                    <input type="email" id="email" required placeholder="admin@caraudio.com" class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-xl p-3 text-white focus:outline-none focus:border-yellow-brand transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase font-bold text-gray-400 mb-1.5 tracking-wider">Contraseña</label>
+                    <input type="password" id="password" required placeholder="••••••••" class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-xl p-3 text-white focus:outline-none focus:border-yellow-brand transition text-sm">
+                </div>
+                <button type="submit" class="w-full bg-yellow-brand hover:bg-yellow-500 text-black font-black py-3 rounded-xl transition duration-200 transform active:scale-95 shadow-lg uppercase tracking-wider text-sm mt-2">
+                    Ingresar al Sistema
+                </button>
+                <p id="login-error" class="text-red-400 text-xs text-center hidden mt-2 font-semibold">⚠️ Contraseña o usuario incorrectos.</p>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden container mx-auto px-4 py-6">
+        <header class="bg-dark-card rounded-2xl overflow-hidden mb-6 shadow-xl border-b border-zinc-800">
+            <div class="bg-gradient-to-r from-black via-zinc-900 to-black p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-black rounded-xl border border-yellow-brand flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
+                        <img src="logo.jpg.jpg" alt="Logo" class="object-cover w-full h-full rounded-lg">
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">ACCESORIOS AMERICANOS <span class="text-yellow-brand">INVENTARIO</span></h1>
+                        <p class="text-xs text-gray-400 font-medium" id="user-badge">Conectado exitosamente</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openAddModal()" class="bg-yellow-brand hover:bg-yellow-500 text-black text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-md transition">
+                        + Agregar Producto
+                    </button>
+                    <button onclick="handleLogout()" class="bg-zinc-900 hover:bg-red-600/20 text-gray-300 hover:text-red-400 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl border border-zinc-800 transition">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-col xl:flex-row justify-between gap-4 mb-6">
+            <div class="flex gap-2 overflow-x-auto pb-1 w-full xl:w-auto">
+                <button onclick="filterCategory('TODOS')" id="btn-todos" class="bg-yellow-brand text-black text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap transition">Todos</button>
+                <button onclick="filterCategory('KITS')" id="btn-kits" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Kits Plásticos</button>
+                <button onclick="filterCategory('LEDS')" id="btn-leds" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">LEDs</button>
+                <button onclick="filterCategory('BOCINAS')" id="btn-bocinas" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Bocinas</button>
+                <button onclick="filterCategory('RADIOS')" id="btn-radios" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Radios</button>
+                <button onclick="filterCategory('AMPLIFICADORES')" id="btn-amplificadores" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Amplificadores</button>
+                <button onclick="filterCategory('BUFFERS')" id="btn-buffers" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Buffers</button>
+                <button onclick="filterCategory('ACCESORIOS_AUDIO')" id="btn-accesorios_audio" class="bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl whitespace-nowrap border border-zinc-800">Accesorios Audio</button>
+            </div>
+            <div class="relative w-full xl:w-80 shrink-0">
+                <input type="text" id="search-input" oninput="handleSearch()" placeholder="Buscar modelo, código o marca..." class="w-full bg-dark-card border border-zinc-800 rounded-xl p-2.5 pl-4 text-sm text-white focus:outline-none focus:border-yellow-brand">
+            </div>
+        </div>
+
+        <div class="bg-dark-card rounded-2xl overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900/80 text-gray-400 text-xs uppercase font-black tracking-wider border-b border-zinc-800">
+                            <th class="p-4 w-24 text-center">Foto</th>
+                            <th class="p-4">Marca / Fabricante</th>
+                            <th class="p-4">Código / Modelo</th>
+                            <th class="p-4">Especificaciones / Año / Medida</th>
+                            <th class="p-4 text-center">Precio Venta</th>
+                            <th class="p-4 text-center w-36">Existencias</th>
+                            <th class="p-4 text-center w-28">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table-body" class="divide-y divide-zinc-800/60 text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-card w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl border border-zinc-800 transform scale-95 transition-all">
+            <div class="flex justify-between items-center p-4 bg-zinc-900 border-b border-zinc-800">
+                <span id="modal-category-badge" class="bg-yellow-brand/10 text-yellow-brand text-xs font-black px-2.5 py-1 rounded-md uppercase">Categoría</span>
+                <button onclick="closeProductModal()" class="text-gray-400 hover:text-white font-bold text-xl px-2">&times;</button>
+            </div>
+            <div class="flex flex-col md:flex-row">
+                <div class="w-full md:w-1/2 bg-black/40 p-6 flex items-center justify-center border-b md:border-b-0 md:border-r border-zinc-800 min-h-[280px]">
+                    <img id="modal-image" src="" alt="FOTO" class="max-h-64 object-contain rounded-xl shadow-lg">
+                </div>
+                <div class="w-full md:w-1/2 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span id="modal-brand" class="text-white bg-zinc-800 border border-gray-700 px-2 py-0.5 rounded text-xs font-bold">MARCA</span>
+                            <span id="modal-code" class="text-yellow-brand font-mono text-sm font-bold">CÓDIGO</span>
+                        </div>
+                        <h3 id="modal-title" class="text-xl font-black text-white mb-1">Modelo</h3>
+                        <p id="modal-specs" class="text-xs text-gray-400 mb-4 bg-[#0a0a0c] p-2 rounded-lg border border-zinc-800">Detalles</p>
+                        <p id="modal-description" class="text-sm text-gray-300 italic bg-[#0a0a0c]/40 p-3 rounded-xl border border-zinc-800/50 min-h-[70px]">Notas...</p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-800 flex justify-between items-center">
+                        <div><span class="text-xs text-gray-500 block">Precio de Venta</span><span id="modal-price" class="text-2xl font-black text-emerald-400">Q0.00</span></div>
+                        <div class="text-right"><span class="text-xs text-gray-500 block">Existencias</span><span id="modal-stock" class="text-base font-black text-white bg-zinc-900 px-3 py-1 rounded-lg border border-zinc-800 inline-block mt-0.5">0 ud</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-product-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-card w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl border border-zinc-800 p-6">
+            <div class="flex justify-between items-center pb-4 border-b border-zinc-800 mb-4">
+                <h3 id="edit-modal-title" class="text-lg font-black text-white">Modificar Producto</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-white font-bold text-xl">&times;</button>
+            </div>
+            <form id="edit-product-form" onsubmit="saveProduct(event)" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Marca / Fabricante</label>
+                        <input type="text" id="edit-cod" required class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Código / Modelo</label>
+                        <input type="text" id="edit-mod" required class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Categoría</label>
+                        <select id="edit-cat" required class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                            <option value="KITS">Kits Plásticos</option>
+                            <option value="LEDS">LEDs</option>
+                            <option value="BOCINAS">Bocinas</option>
+                            <option value="RADIOS">Radios</option>
+                            <option value="AMPLIFICADORES">Amplificadores</option>
+                            <option value="BUFFERS">Buffers</option>
+                            <option value="ACCESORIOS_AUDIO">Accesorios Audio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Medida / Año / Canales</label>
+                        <input type="text" id="edit-tam" class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Precio de Venta</label>
+                        <input type="text" id="edit-precio" required class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Existencia Inicial</label>
+                        <input type="number" id="edit-cant" required min="0" class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Descripción / Observaciones</label>
+                    <textarea id="edit-desc" class="w-full bg-[#0a0a0c] border border-zinc-800 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-yellow-brand h-16 resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Cargar Imagen</label>
+                    <input type="file" accept="image/*" id="edit-file" onchange="processModalImage(event)" class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer">
+                    <div id="image-preview-container" class="mt-2 hidden">
+                        <img id="edit-img-preview" src="" class="h-16 w-16 object-cover rounded-lg border border-zinc-800">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeEditModal()" class="bg-zinc-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg border border-zinc-800">Cancelar</button>
+                    <button type="submit" class="bg-yellow-brand text-black text-xs font-black uppercase px-4 py-2.5 rounded-lg shadow-md">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Array de datos cargado celda por celda fielmente desde el Excel (3)
+        let inventarioReal = [
+  // --- HOJA: KITS PLÁSTICOS ---
+  { "id": 1, "cat": "KITS", "cant": 2, "cod": "TOYOTA", "mod": "COROLLA", "anio": "2003-2006", "tam": "7\"", "desc": "", "precio": "Q490", "img": null },
+  { "id": 2, "cat": "KITS", "cant": 2, "cod": "TOYOTA", "mod": "UNIVERSAL", "anio": "", "tam": "", "desc": "DE UNO Y DOBLE DIN UNIVERSAL NEGRO", "precio": "Q350", "img": null },
+  { "id": 3, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "RAV4", "anio": "2006-2012", "tam": "7\"", "desc": "", "precio": "Q490", "img": null },
+  { "id": 4, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "COROLLA", "anio": "2014-2017", "tam": "7\"", "desc": "PRECIO YA CON OREJAS", "precio": "Q425", "img": null },
+  { "id": 5, "cat": "KITS", "cant": 2, "cod": "TOYOTA", "mod": "COROLLA", "anio": "2004-2007", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q490", "img": null },
+  { "id": 6, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "YARIS", "anio": "2007-2011", "tam": "7\"", "desc": "REPUESTO KIT", "precio": "Q390", "img": null },
+  { "id": 7, "cat": "KITS", "cant": 3, "cod": "TOYOTA", "mod": "HILUX", "anio": "2015-2027", "tam": "9/10\"", "desc": "USAR REDUCTOR", "precio": "Q590", "img": null },
+  { "id": 8, "cat": "KITS", "cant": 2, "cod": "TOYOTA", "mod": "HILUX-VIGO", "anio": "2008-2014", "tam": "9\"", "desc": "1 CON ARNÉS", "precio": "Q425", "img": null },
+  { "id": 9, "cat": "KITS", "cant": 3, "cod": "TOYOTA", "mod": "COROLLA", "anio": "2009-2013", "tam": "8\"", "desc": "PONER OREJAS", "precio": "Q425", "img": null },
+  { "id": 10, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "PRADO", "anio": "2012-UP", "tam": "9/10\"", "desc": "USAR REDUCTOR", "precio": "Q425", "img": null },
+  { "id": 11, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "TACOMA", "anio": "2005-2013", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 12, "cat": "KITS", "cant": 3, "cod": "TOYOTA", "mod": "YARIS", "anio": "2006-2012", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q490", "img": null },
+  { "id": 13, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "YARIS", "anio": "2013-2017", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q490", "img": null },
+  { "id": 14, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "YARIS", "anio": "2018-2022", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q590", "img": null },
+  { "id": 15, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "SIENNA", "anio": "2004-2010", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 16, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "SCION-XB", "anio": "2004-2007", "tam": "9\"", "desc": "", "precio": "Q350", "img": null },
+  { "id": 17, "cat": "KITS", "cant": 1, "cod": "TOYOTA", "mod": "RUSH", "anio": "2018-UP", "tam": "9\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 18, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "TUCSON", "anio": "2006-2010", "tam": "9\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 19, "cat": "KITS", "cant": 4, "cod": "HYUNDAI", "mod": "TUCSON", "anio": "2010-2015", "tam": "10\"", "desc": "ARNÉS + ANTENA", "precio": "Q425", "img": null },
+  { "id": 20, "cat": "KITS", "cant": 2, "cod": "HYUNDAI", "mod": "TUCSON", "anio": "2015-2018", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q450", "img": null },
+  { "id": 21, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "ELANTRA", "anio": "2011-2013", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 22, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "ELANTRA", "anio": "2014-2016", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 23, "cat": "KITS", "cant": 2, "cod": "HYUNDAI", "mod": "ACCENT", "anio": "2007-2011", "tam": "9\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 24, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "EON", "anio": "2011-2019", "tam": "9\"", "desc": "", "precio": "Q350", "img": null },
+  { "id": 25, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "I-10", "anio": "2014-2017", "tam": "9\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 26, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "GRAND I-10", "anio": "2018-2020", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 27, "cat": "KITS", "cant": 1, "cod": "HYUNDAI", "mod": "SANTA FE", "anio": "2007-2012", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 28, "cat": "KITS", "cant": 1, "cod": "MITSUBISHI", "mod": "LANCER", "anio": "2004-2006", "tam": "9\"", "desc": "MOVER AIRE", "precio": "Q490", "img": null },
+  { "id": 29, "cat": "KITS", "cant": 2, "cod": "MITSUBISHI", "mod": "LANCER", "anio": "2006-2008", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q350", "img": null },
+  { "id": 30, "cat": "KITS", "cant": 2, "cod": "MITSUBISHI", "mod": "OUTLANDER", "anio": "2006-2012", "tam": "9\"", "desc": "", "precio": "Q325", "img": null },
+  { "id": 31, "cat": "KITS", "cant": 1, "cod": "MITSUBISHI", "mod": "L200", "anio": "2019-2021", "tam": "9\"", "desc": "MARCO NEGRO COMPLETO", "precio": "Q290", "img": null },
+  { "id": 32, "cat": "KITS", "cant": 1, "cod": "MITSUBISHI", "mod": "L200", "anio": "2024-UP", "tam": "9\"", "desc": "NECESARIO CAMBUS", "precio": "Q690", "img": null },
+  { "id": 33, "cat": "KITS", "cant": 2, "cod": "MITSUBISHI", "mod": "L200", "anio": "2020-2023", "tam": "9\"", "desc": "", "precio": "Q590", "img": null },
+  { "id": 34, "cat": "KITS", "cant": 1, "cod": "MITSUBISHI", "mod": "OUTLANDER", "anio": "2015-2017", "tam": "7\"", "desc": "", "precio": "Q290", "img": null },
+  { "id": 35, "cat": "KITS", "cant": 1, "cod": "MITSUBISHI", "mod": "L200", "anio": "2008", "tam": "9\"", "desc": "", "precio": "Q490", "img": null },
+  { "id": 36, "cat": "KITS", "cant": 3, "cod": "KIA", "mod": "SPORTAGE", "anio": "2011-2015", "tam": "9\"", "desc": "ARNÉS + ANTENA", "precio": "Q490", "img": null },
+  { "id": 37, "cat": "KITS", "cant": 1, "cod": "KIA", "mod": "SORENTO", "anio": "2003-2006", "tam": "7\"", "desc": "", "precio": "Q350", "img": null },
+  { "id": 38, "cat": "KITS", "cant": 2, "cod": "KIA", "mod": "SPORTAGE", "anio": "2016-2020", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 39, "cat": "KITS", "cant": 3, "cod": "KIA", "mod": "SPORTAGE", "anio": "2011-2015", "tam": "7\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 40, "cat": "KITS", "cant": 1, "cod": "KIA", "mod": "SOUL", "anio": "2014-2019", "tam": "9\"", "desc": "", "precio": "Q525", "img": null },
+  { "id": 41, "cat": "KITS", "cant": 1, "cod": "MAZDA", "mod": "BT50", "anio": "2011-2014", "tam": "7\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 42, "cat": "KITS", "cant": 1, "cod": "MAZDA", "mod": "CX5", "anio": "2007-2015", "tam": "7\"", "desc": "", "precio": "Q290", "img": null },
+  { "id": 43, "cat": "KITS", "cant": 1, "cod": "MAZDA", "mod": "3", "anio": "2009-2013", "tam": "9\"", "desc": "ARNÉS + CAMBUS", "precio": "Q550", "img": null },
+  { "id": 44, "cat": "KITS", "cant": 1, "cod": "MAZDA", "mod": "CX7", "anio": "2007-2014", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 45, "cat": "KITS", "cant": 1, "cod": "MAZDA", "mod": "2", "anio": "2015-2019", "tam": "9\"", "desc": "", "precio": "Q490", "img": null },
+  { "id": 46, "cat": "KITS", "cant": 1, "cod": "NISSAN", "mod": "SENTRA", "anio": "2007-2011", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 47, "cat": "KITS", "cant": 1, "cod": "NISSAN", "mod": "TIIDA", "anio": "2005-2015", "tam": "9\"", "desc": "", "precio": "Q350", "img": null },
+  { "id": 48, "cat": "KITS", "cant": 1, "cod": "NISSAN", "mod": "MARCH", "anio": "2010-UP", "tam": "9\"", "desc": "", "precio": "Q350", "img": null },
+  { "id": 49, "cat": "KITS", "cant": 1, "cod": "NISSAN", "mod": "FRONTIER", "anio": "2009-2014", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 50, "cat": "KITS", "cant": 1, "cod": "NISSAN", "mod": "NAVARA", "anio": "2015-2020", "tam": "9\"", "desc": "", "precio": "Q425", "img": null },
+  { "id": 51, "cat": "KITS", "cant": 1, "cod": "HONDA", "mod": "CIVIC", "anio": "2006-2011", "tam": "9\"", "desc": "", "precio": "Q490", "img": null },
+  { "id": 52, "cat": "KITS", "cant": 1, "cod": "HONDA", "mod": "CRV", "anio": "2007-2011", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 53, "cat": "KITS", "cant": 1, "cod": "CHEVROLET", "mod": "COLORADO", "anio": "2014-2020", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+  { "id": 54, "cat": "KITS", "cant": 1, "cod": "SUZUKI", "mod": "SWIFT", "anio": "2005-2010", "tam": "9\"", "desc": "", "precio": "Q390", "img": null },
+  { "id": 55, "cat": "KITS", "cant": 1, "cod": "ISUZU", "mod": "DMAX", "anio": "2014-2020", "tam": "9\"", "desc": "", "precio": "Q450", "img": null },
+
+  // --- HOJA: BOMBILLAS ---
+  { "id": 56, "cat": "LEDS", "cant": 5, "cod": "X7", "mod": "H4", "anio": "", "tam": "LED", "desc": "DEL 2010-UP", "precio": "Q690", "img": null },
+  { "id": 57, "cat": "LEDS", "cant": 6, "cod": "BR", "mod": "H4", "anio": "", "tam": "LED", "desc": "", "precio": "Q490", "img": null },
+  { "id": 58, "cat": "LEDS", "cant": 3, "cod": "X7", "mod": "H7", "anio": "", "tam": "LED", "desc": "", "precio": "Q690", "img": null },
+  { "id": 59, "cat": "LEDS", "cant": 6, "cod": "BR", "mod": "H7", "anio": "", "tam": "LED", "desc": "", "precio": "Q490", "img": null },
+  { "id": 60, "cat": "LEDS", "cant": 7, "cod": "X7", "mod": "H11", "anio": "", "tam": "LED", "desc": "", "precio": "Q690", "img": null },
+  { "id": 61, "cat": "LEDS", "cant": 9, "cod": "X7", "mod": "9005", "anio": "", "tam": "LED", "desc": "DESGASTAR ORILLA BASE", "precio": "Q690", "img": null },
+  { "id": 62, "cat": "LEDS", "cant": 3, "cod": "X7", "mod": "9006", "anio": "", "tam": "LED", "desc": "", "precio": "Q690", "img": null },
+  { "id": 63, "cat": "LEDS", "cant": 1, "cod": "SCHWARTZ", "mod": "H11", "anio": "", "tam": "LED", "desc": "BICOLOR", "precio": "Q590", "img": null },
+  { "id": 64, "cat": "LEDS", "cant": 1, "cod": "AUXBEAM", "mod": "H11", "anio": "", "tam": "LED", "desc": "", "precio": "Q525", "img": null },
+  { "id": 65, "cat": "LEDS", "cant": 3, "cod": "BR", "mod": "H1", "anio": "", "tam": "LED", "desc": "", "precio": "Q490", "img": null },
+  { "id": 66, "cat": "LEDS", "cant": 1, "cod": "X7", "mod": "H1", "anio": "", "tam": "LED", "desc": "", "precio": "Q690", "img": null },
+  { "id": 67, "cat": "LEDS", "cant": 4, "cod": "BR", "mod": "880", "anio": "", "tam": "LED", "desc": "", "precio": "Q490", "img": null },
+  { "id": 68, "cat": "LEDS", "cant": 4, "cod": "BR", "mod": "H11", "anio": "", "tam": "LED", "desc": "", "precio": "Q490", "img": null },
+
+  // --- HOJA: BOCINAS ---
+  { "id": 69, "cat": "BOCINAS", "cant": 1, "cod": "HERTZ", "mod": "DIECI DT 24.3", "anio": "", "tam": "1\"", "desc": "TWEETER", "precio": "Q390", "img": null },
+  { "id": 70, "cat": "BOCINAS", "cant": 5, "cod": "HERTZ", "mod": "UNO X165", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q690", "img": null },
+  { "id": 71, "cat": "BOCINAS", "cant": 3, "cod": "HERTZ", "mod": "UNO K165", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q825", "img": null },
+  { "id": 72, "cat": "BOCINAS", "cant": 5, "cod": "HERTZ", "mod": "DIECI DCX165.3", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q790", "img": null },
+  { "id": 73, "cat": "BOCINAS", "cant": 4, "cod": "HERTZ", "mod": "DIECI DSK165.3", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q950", "img": null },
+  { "id": 74, "cat": "BOCINAS", "cant": 1, "cod": "HERTZ", "mod": "MILLE PRO MPX165.3", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q2800", "img": null },
+  { "id": 75, "cat": "BOCINAS", "cant": 1, "cod": "HERTZ", "mod": "MILLE PRO MPK165.3", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q3590", "img": null },
+  { "id": 76, "cat": "BOCINAS", "cant": 1, "cod": "HERTZ", "mod": "MILLE PRO MPK163.3", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE TRES VÍAS", "precio": "Q4950", "img": null },
+  { "id": 77, "cat": "BOCINAS", "cant": 4, "cod": "AUDISON", "mod": "APX 6.5", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q1190", "img": null },
+  { "id": 78, "cat": "BOCINAS", "cant": 4, "cod": "AUDISON", "mod": "APK 165", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q2100", "img": null },
+  { "id": 79, "cat": "BOCINAS", "cant": 2, "cod": "AUDISON", "mod": "AP1", "anio": "", "tam": "1\"", "desc": "TWEETER", "precio": "Q790", "img": null },
+  { "id": 80, "cat": "BOCINAS", "cant": 3, "cod": "AUDISON", "mod": "APX690", "anio": "", "tam": "6X9\"", "desc": "COAXIAL", "precio": "Q1500", "img": null },
+  { "id": 81, "cat": "BOCINAS", "cant": 2, "cod": "AUDISON", "mod": "APK 163", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE TRES VIAS", "precio": "Q3250", "img": null },
+  { "id": 82, "cat": "BOCINAS", "cant": 1, "cod": "JL AUDIO", "mod": "C1-650", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q1650", "img": null },
+  { "id": 83, "cat": "BOCINAS", "cant": 2, "cod": "JL AUDIO", "mod": "C1-650X", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q1300", "img": null },
+  { "id": 84, "cat": "BOCINAS", "cant": 2, "cod": "JL AUDIO", "mod": "C2-650X", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q2100", "img": null },
+  { "id": 85, "cat": "BOCINAS", "cant": 0, "cod": "JL AUDIO", "mod": "C2-650", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q2850", "img": null },
+  { "id": 86, "cat": "BOCINAS", "cant": 4, "cod": "KICKER", "mod": "DSC 650", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q550", "img": null },
+  { "id": 87, "cat": "BOCINAS", "cant": 2, "cod": "KICKER", "mod": "KSC 650", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q1150", "img": null },
+  { "id": 88, "cat": "BOCINAS", "cant": 2, "cod": "SNIPER", "mod": "SN-65C", "anio": "", "tam": "6.5\"", "desc": "COMPONENTE", "precio": "Q525", "img": null },
+  { "id": 89, "cat": "BOCINAS", "cant": 4, "cod": "SNIPER", "mod": "SN-65X", "anio": "", "tam": "6.5\"", "desc": "COAXIAL", "precio": "Q325", "img": null },
+
+  // --- HOJA: RADIOSPANTALLAS ---
+  { "id": 90, "cat": "RADIOS", "cant": 2, "cod": "PIONEER", "mod": "DEH-S4250BT", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q1290", "img": null },
+  { "id": 91, "cat": "RADIOS", "cant": 1, "cod": "PIONEER", "mod": "DMH-AP6650BT", "anio": "", "tam": "9\"", "desc": "", "precio": "Q3700", "img": null },
+  { "id": 92, "cat": "RADIOS", "cant": 0, "cod": "PIONEER", "mod": "DMH-G225BT", "anio": "", "tam": "7\"", "desc": "", "precio": "Q1690", "img": null },
+  { "id": 93, "cat": "RADIOS", "cant": 0, "cod": "PIONEER", "mod": "DMH-A375BT", "anio": "", "tam": "7\"", "desc": "", "precio": "Q2200", "img": null },
+  { "id": 94, "cat": "RADIOS", "cant": 0, "cod": "PIONEER", "mod": "DEH-S5000BT", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q1350", "img": null },
+  { "id": 95, "cat": "RADIOS", "cant": 0, "cod": "PIONEER", "mod": "DEH-S325BT", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q950", "img": null },
+  { "id": 96, "cat": "RADIOS", "cant": 0, "cod": "PIONEER", "mod": "DEH-S215BT", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q690", "img": null },
+  { "id": 97, "cat": "RADIOS", "cant": 1, "cod": "JBL", "mod": "CLEBRITY 100", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q690", "img": null },
+  { "id": 98, "cat": "RADIOS", "cant": 1, "cod": "JBL", "mod": "LEGEND", "anio": "", "tam": "9\"", "desc": "", "precio": "Q3300", "img": null },
+  { "id": 99, "cat": "RADIOS", "cant": 1, "cod": "DINASTY", "mod": "DYA9 PREMIUM", "anio": "", "tam": "9\"", "desc": "", "precio": "Q3300", "img": null },
+  { "id": 100, "cat": "RADIOS", "cant": 0, "cod": "SONIX", "mod": "ROTISS", "anio": "", "tam": "9\"", "desc": "", "precio": "Q1250", "img": null },
+  { "id": 101, "cat": "RADIOS", "cant": 8, "cod": "XTENZO", "mod": "ANDROID", "anio": "", "tam": "7\"", "desc": "", "precio": "Q950", "img": null },
+  { "id": 102, "cat": "RADIOS", "cant": 0, "cod": "XTENZO", "mod": "ANDROID", "anio": "", "tam": "9\"", "desc": "", "precio": "Q1100", "img": null },
+  { "id": 103, "cat": "RADIOS", "cant": 0, "cod": "XTENZO", "mod": "ANDROID", "anio": "", "tam": "10\"", "desc": "", "precio": "Q1200", "img": null },
+  { "id": 104, "cat": "RADIOS", "cant": 1, "cod": "XTENZO", "mod": "ANDROID", "anio": "", "tam": "1 DIN", "desc": "", "precio": "Q950", "img": null },
+
+  // --- HOJA: AMPLIFICADORES ---
+  { "id": 105, "cat": "AMPLIFICADORES", "cant": 5, "cod": "HERTZ", "mod": "DIECI DP 1.500", "anio": "", "tam": "1", "desc": "", "precio": "Q1800", "img": null },
+  { "id": 106, "cat": "AMPLIFICADORES", "cant": 1, "cod": "HERTZ", "mod": "DIECI DP 4.300", "anio": "", "tam": "4", "desc": "", "precio": "Q1950", "img": null },
+  { "id": 107, "cat": "AMPLIFICADORES", "cant": 1, "cod": "HERTZ", "mod": "ML 4.1000", "anio": "", "tam": "4", "desc": "", "precio": "Q3100", "img": null },
+  { "id": 108, "cat": "AMPLIFICADORES", "cant": 1, "cod": "AUDISON", "mod": "AF M1D", "anio": "", "tam": "1", "desc": "", "precio": "Q3900", "img": null },
+  { "id": 109, "cat": "AMPLIFICADORES", "cant": 1, "cod": "AUDISON", "mod": "SR 6.600", "anio": "", "tam": "6", "desc": "", "precio": "Q5000", "img": null },
+  { "id": 110, "cat": "AMPLIFICADORES", "cant": 1, "cod": "AUDISON", "mod": "AF C4.10 DSP", "anio": "", "tam": "4", "desc": "", "precio": "Q5500", "img": null },
+  { "id": 111, "cat": "AMPLIFICADORES", "cant": 1, "cod": "HELIX", "mod": "M ONE", "anio": "", "tam": "1", "desc": "", "precio": "Q1950", "img": null },
+  { "id": 112, "cat": "AMPLIFICADORES", "cant": 1, "cod": "HELIX", "mod": "M ONE X", "anio": "", "tam": "1", "desc": "", "precio": "Q2300", "img": null },
+  { "id": 113, "cat": "AMPLIFICADORES", "cant": 1, "cod": "HELIX", "mod": "M SIX DSP", "anio": "", "tam": "6", "desc": "", "precio": "Q7100", "img": null },
+  { "id": 114, "cat": "AMPLIFICADORES", "cant": 1, "cod": "MATCH", "mod": "M5.4 DSP", "anio": "", "tam": "5", "desc": "", "precio": "Q2900", "img": null },
+  { "id": 115, "cat": "AMPLIFICADORES", "cant": 1, "cod": "ROCKFORD FOSQATE", "mod": "R2-500X4", "anio": "", "tam": "4", "desc": "", "precio": "Q2690", "img": null },
+  { "id": 116, "cat": "AMPLIFICADORES", "cant": 1, "cod": "ROCKFORD FOSQATE", "mod": "R2-1200X1", "anio": "", "tam": "1", "desc": "", "precio": "Q3300", "img": null },
+  { "id": 117, "cat": "AMPLIFICADORES", "cant": 0, "cod": "ROCKFORD FOSQATE", "mod": "R2-500X1", "anio": "", "tam": "1", "desc": "", "precio": "Q2300", "img": null },
+  { "id": 118, "cat": "AMPLIFICADORES", "cant": 0, "cod": "ROCKFORD FOSQATE", "mod": "R2-750X1", "anio": "", "tam": "1", "desc": "", "precio": "Q2800", "img": null },
+  { "id": 119, "cat": "AMPLIFICADORES", "cant": 2, "cod": "JL AUDIO", "mod": "RD500/1", "anio": "", "tam": "1", "desc": "", "precio": "Q2500", "img": null },
+  { "id": 120, "cat": "AMPLIFICADORES", "cant": 1, "cod": "JL AUDIO", "mod": "TWK 88", "anio": "", "tam": "DSP", "desc": "", "precio": "Q3900", "img": null },
+
+  // --- HOJA: BUFFERS ---
+  { "id": 121, "cat": "BUFFERS", "cant": 4, "cod": "HERTZ", "mod": "MILLE PRO MPS250 S4", "anio": "", "tam": "10\"", "desc": "", "precio": "Q1700", "img": null },
+  { "id": 122, "cat": "BUFFERS", "cant": 5, "cod": "AUDISON", "mod": "APS 10D", "anio": "", "tam": "10\"", "desc": "", "precio": "Q2100", "img": null },
+  { "id": 123, "cat": "BUFFERS", "cant": 3, "cod": "HELIX", "mod": "IKS12-DVC2", "anio": "", "tam": "12\"", "desc": "", "precio": "Q1550", "img": null },
+  { "id": 124, "cat": "BUFFERS", "cant": 2, "cod": "HELIX", "mod": "IKS10-DVC2", "anio": "", "tam": "10\"", "desc": "", "precio": "Q1300", "img": null },
+  { "id": 125, "cat": "BUFFERS", "cant": 0, "cod": "JL AUDIO", "mod": "TW10", "anio": "", "tam": "10\"", "desc": "", "precio": "Q4350", "img": null },
+  { "id": 126, "cat": "BUFFERS", "cant": 0, "cod": "JL AUDIO", "mod": "TW12", "anio": "", "tam": "12\"", "desc": "", "precio": "Q4650", "img": null },
+  { "id": 127, "cat": "BUFFERS", "cant": 3, "cod": "KICKER", "mod": "C12", "anio": "", "tam": "12\"", "desc": "", "precio": "Q1300", "img": null },
+  { "id": 128, "cat": "BUFFERS", "cant": 4, "cod": "SCHWARTZ", "mod": "SCH AMP12", "anio": "", "tam": "12\"", "desc": "", "precio": "Q1500", "img": null },
+  { "id": 129, "cat": "BUFFERS", "cant": 2, "cod": "SNIPER", "mod": "SNC 12 SA", "anio": "", "tam": "12\"", "desc": "", "precio": "Q1690", "img": null },
+
+  // --- HOJA: ACCESORIOS AUDIO ---
+  { "id": 130, "cat": "ACCESORIOS_AUDIO", "cant": 9, "cod": "DS18", "mod": "RCA CABLE Y", "anio": "", "tam": "", "desc": "UN MACHO, DOS HEMBRAS", "precio": "Q35", "img": null },
+  { "id": 131, "cat": "ACCESORIOS_AUDIO", "cant": 0, "cod": "DS18", "mod": "RCA CABLE Y", "anio": "", "tam": "", "desc": "UNA HEMBRA, DOS MACHOS", "precio": "Q35", "img": null },
+  { "id": 132, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "DS18", "mod": "RCA CABLE", "anio": "", "tam": "", "desc": "CINCO METROS", "precio": "Q65", "img": null },
+  { "id": 133, "cat": "ACCESORIOS_AUDIO", "cant": 6, "cod": "DS18", "mod": "AKIT8 8GA", "anio": "", "tam": "", "desc": "KIT DE CABLES CALIBRE 8", "precio": "Q290", "img": null },
+  { "id": 134, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "DS18", "mod": "DB1030", "anio": "", "tam": "", "desc": "DISTRIBUIDOR DE CORRIENTE", "precio": "Q135", "img": null },
+  { "id": 135, "cat": "ACCESORIOS_AUDIO", "cant": 4, "cod": "DS18", "mod": "DB1034", "anio": "", "tam": "", "desc": "DISTRIBUIDOR DE CORRIENTE", "precio": "Q120", "img": null },
+  { "id": 136, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "DS18", "mod": "FHB3ANL", "anio": "", "tam": "", "desc": "FUSIBLE 150 AMPERIOS", "precio": "Q225", "img": null },
+  { "id": 137, "cat": "ACCESORIOS_AUDIO", "cant": 6, "cod": "DS18", "mod": "AKIT4.RD 4GA", "anio": "", "tam": "", "desc": "KIT DE CABLES CALIBRE 4", "precio": "Q490", "img": null },
+  { "id": 138, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "DB LINK", "mod": "NANLFH2X", "anio": "", "tam": "", "desc": "PORTAFUSIBLE", "precio": "Q65", "img": null },
+  { "id": 139, "cat": "ACCESORIOS_AUDIO", "cant": 5, "cod": "DB LINK", "mod": "AGU80", "anio": "", "tam": "", "desc": "FUSIBLE CIRCULAR", "precio": "Q15", "img": null },
+  { "id": 140, "cat": "ACCESORIOS_AUDIO", "cant": 5, "cod": "GRAVITY", "mod": "ACC002", "anio": "", "tam": "", "desc": "PORTAFUSIBLE", "precio": "Q90", "img": null },
+  { "id": 141, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "GRAVITY", "mod": "CABLE RCA Y", "anio": "", "tam": "", "desc": "UN MACHO, DOS HEMBRAS", "precio": "Q35", "img": null },
+  { "id": 142, "cat": "ACCESORIOS_AUDIO", "cant": 0, "cod": "GRAVITY", "mod": "CP8RD CCA", "anio": "", "tam": "", "desc": "CABLE CALIBRE 8 POR METRO", "precio": "Q15", "img": null },
+  { "id": 143, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "AUDIOPIPE", "mod": "CABLE RCA", "anio": "", "tam": "", "desc": "RCA UN METRO", "precio": "Q85", "img": null },
+  { "id": 144, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "AUDIOPIPE", "mod": "CABLE CORRIENTE", "anio": "", "tam": "", "desc": "CALIBRE 4 ROJO POR METRO", "precio": "Q40", "img": null },
+  { "id": 145, "cat": "ACCESORIOS_AUDIO", "cant": 3, "cod": "AUDIOPIPE", "mod": "CABLE CORRIENTE", "anio": "", "tam": "", "desc": "CALIBRE 8 ROJO POR METRO", "precio": "Q25", "img": null },
+  { "id": 146, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "AUDIOPIPE", "mod": "CABLE CORRIENTE", "anio": "", "tam": "", "desc": "CALIBRE 0 NEGRO POR METRO", "precio": "Q95", "img": null },
+  { "id": 147, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "AUDIOPIPE", "mod": "CABLE BOCINA", "anio": "", "tam": "", "desc": "CALIBRE 12 DUUPLEX POR METRO", "precio": "Q25", "img": null },
+  { "id": 148, "cat": "ACCESORIOS_AUDIO", "cant": 4, "cod": "AUDIOPIPE", "mod": "APEQ-70", "anio": "", "tam": "", "desc": "ECUALIZADOR PARAMÉTRICO DE 7 BANDAS", "precio": "Q650", "img": null },
+  { "id": 149, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "AUDIOPIPE", "mod": "APLC-4CH", "anio": "", "tam": "", "desc": "CONVERTIDOR DE ALTA A BAJA DE 4 CANALES", "precio": "Q450", "img": null },
+  { "id": 150, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "AUDIOPIPE", "mod": "APLC-2CH", "anio": "", "tam": "", "desc": "CONVERTIDOR DE ALTA A BAJA DE 2 CANALES", "precio": "Q175", "img": null },
+  { "id": 151, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "AUDIOPIPE", "mod": "ATW-4000", "anio": "", "tam": "", "desc": "TWEETERS DE BALA DE ALUMINIO", "precio": "Q350", "img": null },
+  { "id": 152, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "AUDIOPIPE", "mod": "FUSE ANL 150A", "anio": "", "tam": "", "desc": "FUSIBLE DE 150 AMPERIOS", "precio": "Q30", "img": null },
+  { "id": 153, "cat": "ACCESORIOS_AUDIO", "cant": 1, "cod": "AUDIOPIPE", "mod": "FUSE ANL 200A", "anio": "", "tam": "", "desc": "FUSIBLE DE 200 AMPERIOS", "precio": "Q30", "img": null },
+  { "id": 154, "cat": "ACCESORIOS_AUDIO", "cant": 2, "cod": "AUDIOPIPE", "mod": "FH-30", "anio": "", "tam": "", "desc": "PORTAFUSIBLE TIPO ANL", "precio": "Q125", "img": null }
+];
+
+        const USUARIO_UNICO = { "email": "admin@caraudio.com", "pass": "AAmerican26" };
+        let filtroActual = 'TODOS', busquedaActual = '', tempImageBase64 = null;
+
+        function handleLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('email').value.trim() === USUARIO_UNICO.email && document.getElementById('password').value.trim() === USUARIO_UNICO.pass) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                document.getElementById('user-badge').innerText = `Taller Conectado: ${USUARIO_UNICO.email}`;
+                renderTable();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = '';
+            let data = inventarioReal;
+            if (filtroActual !== 'TODOS') data = data.filter(p => p.cat === filtroActual);
+            if (busquedaActual) data = data.filter(p => p.cod.toLowerCase().includes(busquedaActual) || p.mod.toLowerCase().includes(busquedaActual) || (p.desc && p.desc.toLowerCase().includes(busquedaActual)));
+
+            data.forEach(prod => {
+                let stockClass = prod.cant <= 1 ? "text-red-500 font-black animate-pulse" : (prod.cant <= 3 ? "text-yellow-brand font-bold" : "text-white");
+                let imagenHTML = prod.img ? 
+                    `<img src="${prod.img}" onclick="openProductModal(${prod.id})" class="w-12 h-12 object-cover rounded-lg mx-auto border border-zinc-700 cursor-pointer shadow">` :
+                    `<div class="relative w-12 h-12 bg-[#0a0a0c] border border-zinc-800 hover:border-yellow-brand/50 rounded-lg flex items-center justify-center mx-auto cursor-pointer group">
+                        <span class="text-[10px] text-zinc-600 group-hover:text-yellow-brand font-bold">FOTO</span>
+                        <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="directUpload(event, ${prod.id})">
+                     </div>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-zinc-900/40 border-b border-zinc-800/40">
+                        <td class="p-3 text-center">${imagenHTML}</td>
+                        <td class="p-3"><span onclick="openProductModal(${prod.id})" class="bg-zinc-900/80 text-yellow-brand text-xs font-black px-2.5 py-1 rounded-md border border-zinc-800 cursor-pointer hover:bg-zinc-700">${prod.cod}</span></td>
+                        <td class="p-3 font-bold text-white cursor-pointer hover:text-yellow-brand" onclick="openProductModal(${prod.id})">${prod.mod}</td>
+                        <td class="p-3 text-zinc-400 text-xs">${prod.desc || prod.tam || prod.anio || '---'}</td>
+                        <td class="p-3 text-center font-black text-emerald-400 text-base">${prod.precio}</td>
+                        <td class="p-3">
+                            <div class="flex items-center justify-between bg-[#0a0a0c] p-1.5 rounded-xl border border-zinc-800 w-32 mx-auto">
+                                <button onclick="changeStock(${prod.id}, -1)" class="w-7 h-7 rounded-lg bg-zinc-900 text-gray-400 hover:text-red-500 font-black">-</button>
+                                <span class="text-sm ${stockClass}">${prod.cant} ud</span>
+                                <button onclick="changeStock(${prod.id}, 1)" class="w-7 h-7 rounded-lg bg-zinc-900 text-gray-400 hover:text-green-400 font-black">+</button>
+                            </div>
+                        </td>
+                        <td class="p-3 text-center"><button onclick="openEditModal(${prod.id})" class="bg-zinc-900 text-yellow-brand border border-zinc-800 hover:border-yellow-brand px-3 py-1.5 rounded-lg text-xs font-bold">Editar</button></td>
+                    </tr>`;
+            });
+        }
+
+        function changeStock(id, amount) {
+            const item = inventarioReal.find(p => p.id === id);
+            if (item) { item.cant = Math.max(0, item.cant + amount); renderTable(); }
+        }
+
+        function openProductModal(id) {
+            const prod = inventarioReal.find(p => p.id === id);
+            if (!prod) return;
+            const names = { 'KITS': 'Marcos Plásticos', 'LEDS': 'LEDs', 'BOCINAS': 'Bocinas', 'RADIOS': 'Radios', 'AMPLIFICADORES': 'Amplificadores', 'BUFFERS': 'Buffers', 'ACCESORIOS_AUDIO': 'Accesorios Audio' };
+            document.getElementById('modal-category-badge').innerText = names[prod.cat] || 'General';
+            document.getElementById('modal-brand').innerText = prod.cod;
+            document.getElementById('modal-code').innerText = `SKU-#00${prod.id}`;
+            document.getElementById('modal-title').innerText = `${prod.cod} ${prod.mod}`;
+            document.getElementById('modal-specs').innerText = `Medida/Año/Canales: ${prod.tam || prod.anio || 'Estándar'}`;
+            document.getElementById('modal-description').innerText = prod.desc || 'Sin observaciones de celda adicionales registradas.';
+            document.getElementById('modal-price').innerText = prod.precio;
+            document.getElementById('modal-stock').innerText = `${prod.cant} unidades`;
+            document.getElementById('modal-image').src = prod.img ? prod.img : 'logo.jpg.jpg';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+        function openAddModal() {
+            document.getElementById('edit-product-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('edit-modal-title').innerText = "Agregar Nuevo Producto";
+            document.getElementById('image-preview-container').classList.add('hidden');
+            tempImageBase64 = null;
+            document.getElementById('edit-product-modal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const prod = inventarioReal.find(p => p.id === id);
+            if (!prod) return;
+            document.getElementById('edit-id').value = prod.id;
+            document.getElementById('edit-cod').value = prod.cod;
+            document.getElementById('edit-mod').value = prod.mod;
+            document.getElementById('edit-cat').value = prod.cat;
+            document.getElementById('edit-tam').value = prod.tam || prod.anio;
+            document.getElementById('edit-precio').value = prod.precio;
+            document.getElementById('edit-cant').value = prod.cant;
+            document.getElementById('edit-desc').value = prod.desc;
+            if (prod.img) {
+                document.getElementById('edit-img-preview').src = prod.img;
+                document.getElementById('image-preview-container').classList.remove('hidden');
+                tempImageBase64 = prod.img;
+            } else { document.getElementById('image-preview-container').classList.add('hidden'); tempImageBase64 = null; }
+            document.getElementById('edit-modal-title').innerText = "Modificar Producto";
+            document.getElementById('edit-product-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() { document.getElementById('edit-product-modal').classList.add('hidden'); }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const cod = document.getElementById('edit-cod').value.trim();
+            const mod = document.getElementById('edit-mod').value.trim();
+            const cat = document.getElementById('edit-cat').value;
+            const tam = document.getElementById('edit-tam').value.trim();
+            const precio = document.getElementById('edit-precio').value.trim();
+            const cant = parseInt(document.getElementById('edit-cant').value);
+            const desc = document.getElementById('edit-desc').value.trim();
+
+            if (id) {
+                const prod = inventarioReal.find(p => p.id == id);
+                if (prod) { Object.assign(prod, { cod, mod, cat, tam, precio, cant, desc, img: tempImageBase64 }); }
+            } else {
+                const nuevoId = inventarioReal.length ? Math.max(...inventarioReal.map(p => p.id)) + 1 : 1;
+                inventarioReal.push({ id: nuevoId, cat, cant, cod, mod, anio: '', tam, desc, precio, img: tempImageBase64 });
+            }
+            closeEditModal(); renderTable();
+        }
+
+        function processModalImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempImageBase64 = e.target.result;
+                    document.getElementById('edit-img-preview').src = tempImageBase64;
+                    document.getElementById('image-preview-container').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function directUpload(event, id) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const prod = inventarioReal.find(p => p.id === id);
+                    if (prod) { prod.img = e.target.result; renderTable(); }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function filterCategory(cat) {
+            filtroActual = cat;
+            ['btn-todos', 'btn-kits', 'btn-leds', 'btn-bocinas', 'btn-radios', 'btn-amplificadores', 'btn-buffers', 'btn-accesorios_audio'].forEach(b => {
+                if(document.getElementById(b)) document.getElementById(b).className = "bg-dark-card hover:bg-zinc-800 text-gray-300 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl border border-zinc-800";
+            });
+            if(document.getElementById(`btn-${cat.toLowerCase()}`)) document.getElementById(`btn-${cat.toLowerCase()}`).className = "bg-yellow-brand text-black text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-md";
+            renderTable();
+        }
+
+        function handleSearch() { busquedaActual = document.getElementById('search-input').value.toLowerCase(); renderTable(); }
+    </script>
+</body>
+</html>
